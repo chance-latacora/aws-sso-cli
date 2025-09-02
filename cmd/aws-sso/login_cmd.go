@@ -26,6 +26,7 @@ import (
 type LoginCmd struct {
 	UrlAction string `kong:"short='u',help='How to handle URLs [clip|exec|open|print|printurl|granted-containers|open-url-in-container|ansi-osc52] (default: open)',predictor='urlAction'"`
 	Threads   int    `kong:"help='Override number of threads for talking to AWS',default=${DEFAULT_THREADS}"`
+	Force     bool   `kong:"short='f',help='Trigger a login, even if the user has an active session',default=false"`
 }
 
 // AfterApply determines if SSO auth token is required
@@ -57,7 +58,7 @@ func checkAuth(ctx *RunContext) bool {
 
 // doAuth creates a singleton AWSSO object post authentication
 func doAuth(ctx *RunContext) {
-	if checkAuth(ctx) {
+	if checkAuth(ctx) && !ctx.Cli.Login.Force {
 		// nothing to do here
 		log.Info("You are already logged in. :)")
 		return
